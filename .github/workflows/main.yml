@@ -1,0 +1,47 @@
+
+name: Build MBA Trader Gallery APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project ZIP
+        run: |
+          mkdir extracted
+          unzip -o "mba-trader (44).zip" -d extracted
+          echo "ZIP contents:"
+          find extracted -maxdepth 3 -type f | head -100
+
+      - name: Locate Gradle project
+        run: |
+          PROJECT_DIR=$(find extracted -name gradlew -type f -printf '%h\n' | head -1)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: Gradle wrapper (gradlew) ZIP mein nahi mila."
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MBA-TRADER-GALLERY-APK
+          path: "**/build/outputs/apk/debug/*.apk"
