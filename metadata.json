@@ -1,0 +1,6 @@
+{
+  "name": "MBA TRADER",
+  "description": "Professional Native Android Gallery & Smart Product Catalog App for MBA TRADER with offline catalog management, customer-wise favourites, rate visibility, image cropping, and watermarked PDF sharing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
