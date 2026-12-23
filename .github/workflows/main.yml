@@ -1,4 +1,3 @@
-
 name: Build MBA Trader Gallery APK
 
 on:
@@ -23,17 +22,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Install Android SDK tools
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '12266719'
 
       - name: Install Gradle
         run: |
           GRADLE_VERSION=$(sed -n 's/.*gradle-\([0-9.]*\)-bin.zip.*/\1/p' extracted/gradle/wrapper/gradle-wrapper.properties | head -1)
-          if [ -z "$GRADLE_VERSION" ]; then
-            echo "Gradle version not found"
-            exit 1
-          fi
-          echo "Installing Gradle $GRADLE_VERSION"
           curl -L "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /opt/gradle
           echo "/opt/gradle/gradle-${GRADLE_VERSION}/bin" >> $GITHUB_PATH
