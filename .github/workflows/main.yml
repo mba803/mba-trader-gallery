@@ -16,17 +16,6 @@ jobs:
         run: |
           mkdir extracted
           unzip -o "mba-trader (44).zip" -d extracted
-          echo "ZIP contents:"
-          find extracted -maxdepth 3 -type f | head -100
-
-      - name: Locate Gradle project
-        run: |
-          PROJECT_DIR=$(find extracted -name gradlew -type f -printf '%h\n' | head -1)
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "ERROR: Gradle wrapper (gradlew) ZIP mein nahi mila."
-            exit 1
-          fi
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -34,14 +23,29 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle
+        run: |
+          GRADLE_VERSION=$(sed -n 's/.*gradle-\([0-9.]*\)-bin.zip.*/\1/p' extracted/gradle/wrapper/gradle-wrapper.properties | head -1)
+          if [ -z "$GRADLE_VERSION" ]; then
+            echo "Gradle version not found"
+            exit 1
+          fi
+          echo "Installing Gradle $GRADLE_VERSION"
+          curl -L "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /opt/gradle
+          echo "/opt/gradle/gradle-${GRADLE_VERSION}/bin" >> $GITHUB_PATH
+
       - name: Build APK
         run: |
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          cd extracted
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MBA-TRADER-GALLERY-APK
-          path: "**/build/outputs/apk/debug/*.apk" 
+          path: extracted/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
