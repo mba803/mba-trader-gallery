@@ -28,7 +28,17 @@ jobs:
           curl -L "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /opt/gradle
           echo "/opt/gradle/gradle-${GRADLE_VERSION}/bin" >> $GITHUB_PATH
-
+      - name: Generate debug keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore extracted/debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
       - name: Build APK
         run: |
           cd extracted
