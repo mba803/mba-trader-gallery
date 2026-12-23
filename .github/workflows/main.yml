@@ -22,11 +22,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK tools
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: '12266719'
-
       - name: Install Gradle
         run: |
           GRADLE_VERSION=$(sed -n 's/.*gradle-\([0-9.]*\)-bin.zip.*/\1/p' extracted/gradle/wrapper/gradle-wrapper.properties | head -1)
